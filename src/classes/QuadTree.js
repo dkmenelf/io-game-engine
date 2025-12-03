@@ -1,14 +1,11 @@
-// src/classes/QuadTree.js
 
 class Rectangle {
     constructor(x, y, w, h) {
-        this.x = x; // Merkez X
-        this.y = y; // Merkez Y
-        this.w = w; // Genişlik (merkezden kenara)
-        this.h = h; // Yükseklik (merkezden kenara)
+        this.x = x; 
+        this.y = y; 
+        this.w = w; 
+        this.h = h; 
     }
-
-    // Bir nokta bu dikdörtgenin içinde mi?
     contains(point) {
         return (point.x >= this.x - this.w &&
                 point.x <= this.x + this.w &&
@@ -16,7 +13,6 @@ class Rectangle {
                 point.y <= this.y + this.h);
     }
 
-    // İki dikdörtgen kesişiyor mu? (Arama alanı için)
     intersects(range) {
         return !(range.x - range.w > this.x + this.w ||
                  range.x + range.w < this.x - this.w ||
@@ -27,30 +23,25 @@ class Rectangle {
 
 class QuadTree {
     constructor(boundary, capacity) {
-        this.boundary = boundary; // Sınırlar (Rectangle)
-        this.capacity = capacity; // Bir kare kaç nokta tutabilir? (Dolarsa bölünür)
-        this.points = [];         // İçindeki yemler
-        this.divided = false;     // Bölündü mü?
+        this.boundary = boundary; 
+        this.capacity = capacity; 
+        this.points = [];         
+        this.divided = false;     
     }
 
-    // Ağaca yeni bir nokta (yem) ekle
     insert(point) {
         if (!this.boundary.contains(point)) {
             return false;
         }
-
-        // Kapasite dolmadıysa ekle
         if (this.points.length < this.capacity) {
             this.points.push(point);
             return true;
         }
 
-        // Kapasite dolduysa, 4'e böl (eğer bölünmediyse)
         if (!this.divided) {
             this.subdivide();
         }
 
-        // Alt parçalara eklemeyi dene
         return (this.northeast.insert(point) ||
                 this.northwest.insert(point) ||
                 this.southeast.insert(point) ||
@@ -78,25 +69,21 @@ class QuadTree {
         this.divided = true;
     }
 
-    // Belirli bir alandaki noktaları getir
     query(range, found) {
         if (!found) {
             found = [];
         }
 
-        // Alan bu parçayla kesişmiyorsa hiç bakma
         if (!this.boundary.intersects(range)) {
             return found;
         }
 
-        // Bu parçadaki noktaları kontrol et
         for (let p of this.points) {
             if (range.contains(p)) {
                 found.push(p);
             }
         }
 
-        // Eğer bölündüyse çocuklarına da sor
         if (this.divided) {
             this.northwest.query(range, found);
             this.northeast.query(range, found);

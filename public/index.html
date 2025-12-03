@@ -14,7 +14,7 @@
             padding: 10px;
             border-radius: 5px;
             font-family: Arial, sans-serif;
-            pointer-events: none; /* Tıklamayı engelle */
+            pointer-events: none; 
         }
         h3 { margin: 0 0 5px 0; border-bottom: 1px solid #555; font-size: 14px; }
         ul { list-style: none; padding: 0; margin: 0; font-size: 12px; }
@@ -37,7 +37,6 @@
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
 
-        // Klavye dinleme
         const input = { up: false, down: false, left: false, right: false };
         document.addEventListener('keydown', (e) => updateInput(e.key, true));
         document.addEventListener('keyup', (e) => updateInput(e.key, false));
@@ -46,53 +45,45 @@
             if(key === 'ArrowUp' || key === 'w') input.up = isPressed;
             if(key === 'ArrowDown' || key === 's') input.down = isPressed;
             if(key === 'ArrowLeft' || key === 'a') input.left = isPressed;
-            if(key === 'ArrowRight' || key === 'd') input.right = isPressed;
-            // Tuşa basıldığı an sunucuya haber ver
+            if(key === 'ArrowRight' || key === 'd') input.right = isPresse
             socket.emit('input', input);
         }
 
-        // Sunucudan gelen veriyi çiz
-// Sunucudan gelen veriyi çiz
         socket.on('gameState', (state) => {
             ctx.clearRect(0, 0, canvas.width, canvas.height); 
 
-            // Arkaplanı biraz koyu yapalım (Uzay hissi)
             ctx.fillStyle = '#111';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // 1. ÖNCE YEMLERİ ÇİZ
+ 
             state.food.forEach(f => {
-                ctx.fillStyle = '#00ff00'; // Yeşil yemler
+                ctx.fillStyle = '#00ff00'; 
                 ctx.beginPath();
                 ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
                 ctx.fill();
             });
 
-            // 2. SONRA OYUNCULARI ÇİZ (Yemlerin üstünde dursunlar)
+            
             for (let id in state.players) {
                 const p = state.players[id];
                 
-                // Oyuncu rengi
+
                 ctx.fillStyle = p.color;
                 ctx.beginPath();
                 ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
                 ctx.fill();
 
-                // İsim veya Puan yazalım (Şık durur)
                 ctx.fillStyle = 'white';
                 ctx.font = '12px Arial';
                 ctx.textAlign = 'center';
                 ctx.fillText(`Score: ${p.score}`, p.x, p.y - p.radius - 5);
             }
-            // ... (Oyuncu çizim kodları bitti) ...
 
-            // 3. LEADERBOARD GÜNCELLE
             const list = document.getElementById('leaderList');
-            list.innerHTML = ''; // Listeyi temizle
+            list.innerHTML = ''; 
             
             state.leaderboard.forEach((p, index) => {
                 const item = document.createElement('li');
-                // Kendi ismimizi sarı yapalım
                 const isMe = p.id === socket.id ? ' (YOU)' : '';
                 item.style.color = p.id === socket.id ? '#ffff00' : '#ffffff';
                 item.textContent = `#${index + 1} - Score: ${p.score}${isMe}`;

@@ -6,11 +6,11 @@ class Player {
         this.color = '#' + Math.floor(Math.random()*16777215).toString(16);
         this.score = 0;
         this.speed = 5;
-        this.radius = 10; // Başlangıç boyutu
+        this.radius = 10; 
     }
 
     move(input) {
-        // Hız, boyut arttıkça hafifçe düşmeli (Büyük olan hantallaşır)
+      
         const currentSpeed = Math.max(2, this.speed - (this.radius * 0.05));
         
         if (input.left) this.x -= currentSpeed;
@@ -18,7 +18,6 @@ class Player {
         if (input.up) this.y -= currentSpeed;
         if (input.down) this.y += currentSpeed;
 
-        // Harita sınırlarından çıkmayı engelle (Map boyutu 800x600 varsaydık)
         this.x = Math.max(this.radius, Math.min(800 - this.radius, this.x));
         this.y = Math.max(this.radius, Math.min(600 - this.radius, this.y));
     }
